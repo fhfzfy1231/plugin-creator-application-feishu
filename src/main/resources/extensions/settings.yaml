@@ -1,0 +1,85 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: plugin-creator-application-feishu-settings
+spec:
+  forms:
+    - group: feishu
+      label: 飞书通知
+      formSchema:
+        - $formkit: checkbox
+          label: 启用飞书群机器人通知
+          name: enabled
+          id: creator_application_feishu_enabled
+          value: false
+          help: 用户提交申请成功后，直接将申请卡片推送到飞书群自定义机器人
+        - $formkit: url
+          if: "$get(creator_application_feishu_enabled).value === true"
+          label: 飞书机器人 Webhook 地址
+          name: webhookUrl
+          validation: required|url
+          placeholder: "https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxxxx"
+          help: 在飞书群 → 设置 → 群机器人 → 添加「自定义机器人」获取
+        - $formkit: password
+          if: "$get(creator_application_feishu_enabled).value === true"
+          label: 飞书签名校验密钥（可选）
+          name: secret
+          help: 若飞书机器人安全设置开启了「签名校验」，请填入对应密钥；未开启请留空
+        - $formkit: select
+          if: "$get(creator_application_feishu_enabled).value === true"
+          label: 消息格式
+          name: msgType
+          value: "interactive"
+          options:
+            - label: 交互式卡片（推荐，带审核按钮）
+              value: "interactive"
+            - label: 纯文本消息
+              value: "text"
+        - $formkit: text
+          if: "$get(creator_application_feishu_enabled).value === true"
+          label: 通知标题
+          name: title
+          value: "新的创作者申请"
+          help: 显示在飞书卡片或消息顶部
+        - $formkit: checkbox
+          if: "$get(creator_application_feishu_enabled).value === true"
+          label: 通知时 @所有人
+          name: atAll
+          value: false
+          help: 勾选后会在飞书消息中提醒群内所有成员
+        - $formkit: url
+          if: "$get(creator_application_feishu_enabled).value === true"
+          label: 审核页面地址
+          name: reviewUrl
+          validation: required|url
+          value: "https://jnoasa.cn/console/creator-applications/review"
+          help: 飞书卡片「前往审核」按钮跳转的后台地址
+    - group: webhook
+      label: AstrBot 通知（兼容）
+      formSchema:
+        - $formkit: checkbox
+          label: 启用 Webhook 通知
+          name: enabled
+          id: creator_application_webhook_enabled
+          value: false
+          help: 可选：与飞书通知同时开启或单独使用，将申请摘要推送到 AstrBot
+        - $formkit: text
+          if: "$get(creator_application_webhook_enabled).value === true"
+          label: AstrBot Webhook 地址
+          name: endpoint
+          validation: required
+          placeholder: "http://astrbot:6190/halo-creator-application/webhook"
+          help: Halo 容器必须能够访问此地址
+        - $formkit: password
+          if: "$get(creator_application_webhook_enabled).value === true"
+          label: Webhook 共享密钥
+          name: secret
+          validation: required|length:16,256
+          help: 至少 16 位，并与 AstrBot 插件中的 webhook_secret 完全一致
+        - $formkit: url
+          if: "$get(creator_application_webhook_enabled).value === true"
+          label: 审核页面地址
+          name: reviewUrl
+          validation: required|url
+          value: "https://jnoasa.cn/console/creator-applications/review"
+          help: 将附在群聊通知末尾，方便管理员直接进入审核页面

@@ -1,0 +1,21 @@
+# Refer https://docs.halo.run/developer-guide/plugin/basics/manifest
+
+apiVersion: plugin.halo.run/v1alpha1
+kind: Plugin
+metadata:
+  # The name defines how the plugin is invoked, A unique name
+  name: PluginCreatorApplicationFeishu
+spec:
+  enabled: true
+  requires: ">=2.26.0"
+  author:
+    name: Akagi_Zen
+    website: https://jnoasa.cn
+  logo: logo.png
+  configMapName: plugin-creator-application-feishu-configmap
+  settingName: plugin-creator-application-feishu-settings
+  displayName: "创作者申请（飞书通知）"
+  description: "提供控制台内的两阶段创作者申请、管理员审核，以及直连飞书群机器人的卡片通知（兼容保留 AstrBot Webhook）。"
+  license:
+    - name: "GPL-3.0"
+      url: "https://www.gnu.org/licenses/gpl-3.0.html"
